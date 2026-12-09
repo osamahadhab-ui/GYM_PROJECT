@@ -1,0 +1,2 @@
+# Internal PHP files: loaded with require/include, never opened directly.
+Require all denied

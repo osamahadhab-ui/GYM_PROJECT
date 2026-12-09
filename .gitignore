@@ -1,0 +1,22 @@
+# ---- Per-machine configuration ----
+.env
+.env.*
+
+# ---- Database backups downloaded from the admin panel ----
+gym_backup_*.sql
+backups/
+
+# ---- Logs ----
+*.log
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Temporary / backup files ----
+*.tmp
+*.bak
+*.swp

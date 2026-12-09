@@ -1,0 +1,9 @@
+# Root rules for GYM_PROJECT (Apache 2.4)
+
+# No directory listings
+Options -Indexes
+
+# Block dotfiles (.git, .env, .gitignore …) and project documentation
+<FilesMatch "^\.|\.(md|sql|log|bak)$">
+    Require all denied
+</FilesMatch>
