@@ -28,21 +28,21 @@ $meals = db_all($conn,
      WHERE plan_type = ? AND (day_of_week IS NULL OR day_of_week = ?)
      ORDER BY id", 'si', [$type, $selected_day]);
 
-$page_title = 'الجدول التدريبي';
+$page_title = __('الجدول التدريبي');
 include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 <main class="main-content">
     <div class="page-title">
-        📅 جدولك الأسبوعي —
+        <?= e(__('📅 جدولك الأسبوعي —')) ?>
         <span style="color: <?= GOAL_COLORS[$type] ?>;"><?= GOALS[$type] ?></span>
     </div>
 
     <?php if ($sub['state'] === 'expired'): ?>
         <div class="card">
-            <h3>⛔ اشتراكك منتهي</h3>
-            <p class="muted">انتهى اشتراكك بتاريخ <?= e($me['subscription_end']) ?>. تواصل مع المدرب من صفحة
-               <a href="Support.php" class="accent-link">الدعم الفني</a> لتجديد الاشتراك واستعادة جدولك.</p>
+            <h3><?= e(__('⛔ اشتراكك منتهي')) ?></h3>
+            <p class="muted"><?= e(__('انتهى اشتراكك بتاريخ')) ?> <?= e($me['subscription_end']) ?><?= e(__('. تواصل مع المدرب من صفحة')) ?>
+               <a href="Support.php" class="accent-link"><?= e(__('الدعم الفني')) ?></a> <?= e(__('لتجديد الاشتراك واستعادة جدولك.')) ?></p>
         </div>
     <?php else: ?>
 
@@ -52,8 +52,8 @@ include '../includes/sidebar.php';
             <a href="?day=<?= $num ?>"
                class="day-tab <?= $num === $selected_day ? 'active' : '' ?> <?= $week[$num] ? '' : 'rest' ?>">
                 <?= $name ?>
-                <?php if ($num === $today): ?><small>اليوم</small><?php endif; ?>
-                <em><?= $week[$num] ? count($week[$num]) . ' تمارين' : 'راحة' ?></em>
+                <?php if ($num === $today): ?><small><?= e(__('اليوم')) ?></small><?php endif; ?>
+                <em><?= $week[$num] ? count($week[$num]) . __(' تمارين') : __('راحة') ?></em>
             </a>
         <?php endforeach; ?>
     </div>
@@ -61,33 +61,33 @@ include '../includes/sidebar.php';
     <div class="two-col">
         <!-- Workouts -->
         <div class="card">
-            <h3>💪 تمارين يوم <?= WEEK_DAYS[$selected_day] ?>
-                <?php if ($muscles): ?> — <span class="muted"><?= e(implode('، ', $muscles)) ?></span><?php endif; ?>
+            <h3><?= e(__('💪 تمارين يوم')) ?> <?= WEEK_DAYS[$selected_day] ?>
+                <?php if ($muscles): ?> — <span class="muted"><?= e(implode(__('، '), $muscles)) ?></span><?php endif; ?>
             </h3>
             <?php if ($exercises): ?>
                 <?php foreach ($exercises as $w): ?>
                     <div class="task-item">
-                        <span><?= e($w['exercise_name']) ?></span>
-                        <span class="tag"><?= e($w['sets_reps']) ?></span>
+                        <span><?= e(__((string) $w['exercise_name'])) ?></span>
+                        <span class="tag"><?= e(__((string) $w['sets_reps'])) ?></span>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <p class="empty-state">😴 يوم راحة — الاستشفاء جزء من التمرين.</p>
+                <p class="empty-state"><?= e(__('😴 يوم راحة — الاستشفاء جزء من التمرين.')) ?></p>
             <?php endif; ?>
         </div>
 
         <!-- Meals -->
         <div class="card">
-            <h3>🥗 النظام الغذائي</h3>
+            <h3><?= e(__('🥗 النظام الغذائي')) ?></h3>
             <?php if ($meals): ?>
                 <?php foreach ($meals as $m): ?>
                     <div class="task-item meal-item">
-                        <span class="meal-title"><?= e($m['meal_name']) ?></span>
-                        <span class="meal-content"><?= nl2br(e($m['details'])) ?></span>
+                        <span class="meal-title"><?= e(__((string) $m['meal_name'])) ?></span>
+                        <span class="meal-content"><?= nl2br(e(__((string) $m['details']))) ?></span>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <p class="empty-state">لم يضف المدرب وجبات لهذا النظام بعد.</p>
+                <p class="empty-state"><?= e(__('لم يضف المدرب وجبات لهذا النظام بعد.')) ?></p>
             <?php endif; ?>
         </div>
     </div>
@@ -96,18 +96,18 @@ include '../includes/sidebar.php';
     <?php $videos = array_filter($exercises, fn($x) => youtube_id($x['video_url'])); ?>
     <?php if ($videos): ?>
         <div class="card">
-            <h3>🎥 فيديوهات توضيحية</h3>
+            <h3><?= e(__('🎥 فيديوهات توضيحية')) ?></h3>
             <div class="video-grid">
                 <?php foreach ($videos as $v): ?>
                     <div class="video-card">
                         <div class="video-frame">
                             <iframe src="https://www.youtube-nocookie.com/embed/<?= e(youtube_id($v['video_url'])) ?>"
-                                    title="<?= e($v['exercise_name']) ?>" loading="lazy" allowfullscreen
+                                    title="<?= e(__((string) $v['exercise_name'])) ?>" loading="lazy" allowfullscreen
                                     allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"></iframe>
                         </div>
                         <div class="video-info">
-                            <h4><?= e($v['exercise_name']) ?></h4>
-                            <p><?= e(MUSCLES[$v['muscle_group']] ?? '') ?> • <?= e($v['sets_reps']) ?></p>
+                            <h4><?= e(__((string) $v['exercise_name'])) ?></h4>
+                            <p><?= e(MUSCLES[$v['muscle_group']] ?? '') ?> • <?= e(__((string) $v['sets_reps'])) ?></p>
                         </div>
                     </div>
                 <?php endforeach; ?>

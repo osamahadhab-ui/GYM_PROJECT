@@ -25,27 +25,27 @@ if ($action === 'save') {
     $stock = (int) $form['stock'];
 
     if ($form['name'] === '' || mb_strlen($form['name']) > 100) {
-        $error = 'اسم المنتج مطلوب (حتى 100 حرف).';
+        $error = __('اسم المنتج مطلوب (حتى 100 حرف).');
     } elseif (!isset(PRODUCT_CATEGORIES[$form['category']])) {
-        $error = 'الفئة غير صالحة.';
+        $error = __('الفئة غير صالحة.');
     } elseif ($price <= 0) {
-        $error = 'السعر يجب أن يكون أكبر من صفر.';
+        $error = __('السعر يجب أن يكون أكبر من صفر.');
     } elseif ($form['stock'] === '' || $stock < 0) {
-        $error = 'الكمية يجب أن تكون صفراً أو أكثر.';
+        $error = __('الكمية يجب أن تكون صفراً أو أكثر.');
     } elseif ($form['image_url'] !== '' && !is_http_url($form['image_url'])) {
-        $error = 'رابط الصورة يجب أن يبدأ بـ http:// أو https://';
+        $error = __('رابط الصورة يجب أن يبدأ بـ http:// أو https://');
     } else {
         $image = $form['image_url'] !== '' ? $form['image_url'] : null;
         if ($form['id']) {
             db_exec($conn,
                 "UPDATE Products SET name = ?, category = ?, price = ?, stock = ?, description = ?, image_url = ? WHERE id = ?",
                 'ssdissi', [$form['name'], $form['category'], $price, $stock, $form['description'], $image, $form['id']]);
-            flash('تم تحديث المنتج.');
+            flash(__('تم تحديث المنتج.'));
         } else {
             db_exec($conn,
                 "INSERT INTO Products (name, category, price, stock, description, image_url) VALUES (?,?,?,?,?,?)",
                 'ssdiss', [$form['name'], $form['category'], $price, $stock, $form['description'], $image]);
-            flash('تم إضافة المنتج بنجاح.');
+            flash(__('تم إضافة المنتج بنجاح.'));
         }
         redirect('StoreManagement.php');
     }
@@ -54,7 +54,7 @@ if ($action === 'save') {
 // ---- DELETE (POST + CSRF). Past orders keep their product name snapshot. ----
 if ($action === 'delete') {
     db_exec($conn, "DELETE FROM Products WHERE id = ?", 'i', [(int) ($_POST['id'] ?? 0)]);
-    flash('تم حذف المنتج.');
+    flash(__('تم حذف المنتج.'));
     redirect('StoreManagement.php');
 }
 
@@ -71,23 +71,23 @@ $edit_mode = $form['id'] > 0;
 $products = db_all($conn, "SELECT * FROM Products ORDER BY created_at DESC, id DESC");
 $maintenance = (bool) get_settings($conn)['store_maintenance'];
 
-$page_title = 'إدارة المتجر';
+$page_title = __('إدارة المتجر');
 $area = 'admin';
 include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 <main class="main-content">
-    <div class="page-title">🛒 إدارة منتجات المتجر</div>
+    <div class="page-title"><?= e(__('🛒 إدارة منتجات المتجر')) ?></div>
 
     <?= render_flash() ?>
 
     <?php if ($maintenance): ?>
-        <div class="alert alert-warning">🛠️ المتجر في وضع الصيانة حالياً ولا يظهر للمشتركين. يمكنك تغيير ذلك من <a href="ASettings.php">الإعدادات</a>.</div>
+        <div class="alert alert-warning"><?= e(__('🛠️ المتجر في وضع الصيانة حالياً ولا يظهر للمشتركين. يمكنك تغيير ذلك من')) ?> <a href="ASettings.php"><?= e(__('الإعدادات')) ?></a>.</div>
     <?php endif; ?>
 
     <!-- Add / edit form -->
     <div class="card">
-        <h3><?= $edit_mode ? '✏️ تعديل منتج' : '➕ إضافة منتج جديد' ?></h3>
+        <h3><?= $edit_mode ? __('✏️ تعديل منتج') : __('➕ إضافة منتج جديد') ?></h3>
         <?= alert_box($error, true) ?>
         <form method="POST" action="StoreManagement.php">
             <?= csrf_field() ?>
@@ -95,11 +95,11 @@ include '../includes/sidebar.php';
             <input type="hidden" name="id" value="<?= (int) $form['id'] ?>">
             <div class="form-grid">
                 <div class="form-group">
-                    <label>اسم المنتج *</label>
-                    <input type="text" name="name" maxlength="100" value="<?= e($form['name']) ?>" placeholder="مثلاً: Whey Protein" required>
+                    <label><?= e(__('اسم المنتج *')) ?></label>
+                    <input type="text" name="name" maxlength="100" value="<?= e($form['name']) ?>" placeholder="<?= e(__('مثلاً: Whey Protein')) ?>" required>
                 </div>
                 <div class="form-group">
-                    <label>الفئة</label>
+                    <label><?= e(__('الفئة')) ?></label>
                     <select name="category">
                         <?php foreach (PRODUCT_CATEGORIES as $k => $label): ?>
                             <option value="<?= $k ?>" <?= $form['category'] === $k ? 'selected' : '' ?>><?= $label ?></option>
@@ -107,61 +107,61 @@ include '../includes/sidebar.php';
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>السعر *</label>
+                    <label><?= e(__('السعر *')) ?></label>
                     <input type="number" name="price" min="0" step="0.01" value="<?= e($form['price']) ?>" placeholder="65000" required>
                 </div>
                 <div class="form-group">
-                    <label>الكمية المتوفرة *</label>
+                    <label><?= e(__('الكمية المتوفرة *')) ?></label>
                     <input type="number" name="stock" min="0" value="<?= e($form['stock']) ?>" placeholder="20" required>
                 </div>
                 <div class="form-group">
-                    <label>رابط صورة المنتج (اختياري)</label>
+                    <label><?= e(__('رابط صورة المنتج (اختياري)')) ?></label>
                     <input type="url" name="image_url" maxlength="500" value="<?= e($form['image_url']) ?>" placeholder="https://...">
                 </div>
                 <div class="form-group" style="grid-column: 1 / -1;">
-                    <label>الوصف (اختياري)</label>
-                    <textarea name="description" placeholder="وصف قصير يظهر للمشتركين"><?= e($form['description']) ?></textarea>
+                    <label><?= e(__('الوصف (اختياري)')) ?></label>
+                    <textarea name="description" placeholder="<?= e(__('وصف قصير يظهر للمشتركين')) ?>"><?= e($form['description']) ?></textarea>
                 </div>
             </div>
             <div class="btn-row">
-                <button type="submit" class="btn btn-primary"><?= $edit_mode ? 'تحديث المنتج' : 'حفظ المنتج' ?></button>
-                <?php if ($edit_mode): ?><a href="StoreManagement.php" class="btn btn-ghost">إلغاء التعديل</a><?php endif; ?>
+                <button type="submit" class="btn btn-primary"><?= $edit_mode ? __('تحديث المنتج') : __('حفظ المنتج') ?></button>
+                <?php if ($edit_mode): ?><a href="StoreManagement.php" class="btn btn-ghost"><?= e(__('إلغاء التعديل')) ?></a><?php endif; ?>
             </div>
         </form>
     </div>
 
     <!-- Products table -->
     <div class="card">
-        <h3>📦 المخزون الحالي (<?= count($products) ?> منتج)</h3>
+        <h3><?= e(__('📦 المخزون الحالي (')) ?><?= count($products) ?> <?= e(__('منتج)')) ?></h3>
         <div class="table-scroll">
             <table class="data-table">
                 <thead>
-                    <tr><th>اسم المنتج</th><th>الفئة</th><th>السعر</th><th>الكمية</th><th>إجراءات</th></tr>
+                    <tr><th><?= e(__('اسم المنتج')) ?></th><th><?= e(__('الفئة')) ?></th><th><?= e(__('السعر')) ?></th><th><?= e(__('الكمية')) ?></th><th><?= e(__('إجراءات')) ?></th></tr>
                 </thead>
                 <tbody>
                 <?php if ($products): ?>
                     <?php foreach ($products as $p): ?>
                         <tr>
-                            <td><?= e($p['name']) ?></td>
+                            <td><?= e(__((string) $p['name'])) ?></td>
                             <td><?= PRODUCT_CATEGORIES[$p['category']] ?? e($p['category']) ?></td>
                             <td><?= money($conn, $p['price']) ?></td>
                             <td>
                                 <?php if ($p['stock'] == 0): ?>
-                                    <span class="badge badge-expired">نفدت</span>
+                                    <span class="badge badge-expired"><?= e(__('نفدت')) ?></span>
                                 <?php elseif ($p['stock'] < 5): ?>
-                                    <span class="badge badge-low"><?= (int) $p['stock'] ?> منخفض!</span>
+                                    <span class="badge badge-low"><?= (int) $p['stock'] ?> <?= e(__('منخفض!')) ?></span>
                                 <?php else: ?>
                                     <?= (int) $p['stock'] ?>
                                 <?php endif; ?>
                             </td>
                             <td class="actions">
-                                <a href="?edit=<?= $p['id'] ?>" class="btn btn-edit btn-sm">تعديل</a>
-                                <?= post_button('حذف', ['action' => 'delete', 'id' => $p['id']], 'btn btn-danger btn-sm', 'حذف هذا المنتج؟') ?>
+                                <a href="?edit=<?= $p['id'] ?>" class="btn btn-edit btn-sm"><?= e(__('تعديل')) ?></a>
+                                <?= post_button(__('حذف'), ['action' => 'delete', 'id' => $p['id']], 'btn btn-danger btn-sm', __('حذف هذا المنتج؟')) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <tr><td colspan="5" class="empty-cell">لا توجد منتجات بعد.</td></tr>
+                    <tr><td colspan="5" class="empty-cell"><?= e(__('لا توجد منتجات بعد.')) ?></td></tr>
                 <?php endif; ?>
                 </tbody>
             </table>

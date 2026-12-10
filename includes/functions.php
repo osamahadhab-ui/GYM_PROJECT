@@ -8,11 +8,11 @@
 
 // The only three subscription goals used anywhere in the system
 // (subscribers, WorkoutPlans, nutrition_plans all use the same ENUM).
-const GOALS = [
-    'fitness'   => 'لياقة',
-    'bulking'   => 'تضخيم',
-    'shredding' => 'تنشيف',
-];
+define('GOALS', [
+    'fitness'   => __('لياقة'),
+    'bulking'   => __('تضخيم'),
+    'shredding' => __('تنشيف'),
+]);
 const GOAL_COLORS = [
     'fitness'   => '#5dff9a',
     'bulking'   => '#ff4500',
@@ -21,40 +21,40 @@ const GOAL_COLORS = [
 
 // ISO-8601 day numbers (PHP date('N')): 1 = Monday … 7 = Sunday.
 // Listed in the local display order (week starts on Saturday).
-const WEEK_DAYS = [
-    6 => 'السبت',
-    7 => 'الأحد',
-    1 => 'الاثنين',
-    2 => 'الثلاثاء',
-    3 => 'الأربعاء',
-    4 => 'الخميس',
-    5 => 'الجمعة',
-];
+define('WEEK_DAYS', [
+    6 => __('السبت'),
+    7 => __('الأحد'),
+    1 => __('الاثنين'),
+    2 => __('الثلاثاء'),
+    3 => __('الأربعاء'),
+    4 => __('الخميس'),
+    5 => __('الجمعة'),
+]);
 
-const MUSCLES = [
-    'chest'     => 'الصدر',
-    'back'      => 'الظهر',
-    'shoulders' => 'الكتفين',
-    'legs'      => 'الأرجل',
-    'arms'      => 'الأذرع',
-    'core'      => 'البطن',
-    'cardio'    => 'كارديو',
-    'full_body' => 'الجسم كامل',
-];
+define('MUSCLES', [
+    'chest'     => __('الصدر'),
+    'back'      => __('الظهر'),
+    'shoulders' => __('الكتفين'),
+    'legs'      => __('الأرجل'),
+    'arms'      => __('الأذرع'),
+    'core'      => __('البطن'),
+    'cardio'    => __('كارديو'),
+    'full_body' => __('الجسم كامل'),
+]);
 
-const PRODUCT_CATEGORIES = [
-    'supplements' => 'مكملات غذائية',
-    'equipment'   => 'معدات رياضية',
-    'clothing'    => 'ملابس رياضية',
-];
+define('PRODUCT_CATEGORIES', [
+    'supplements' => __('مكملات غذائية'),
+    'equipment'   => __('معدات رياضية'),
+    'clothing'    => __('ملابس رياضية'),
+]);
 const PRODUCT_ICONS = ['supplements' => '💊', 'equipment' => '🏋️', 'clothing' => '👕'];
 
-const ORDER_STATUSES = [
-    'pending'   => 'قيد الانتظار',
-    'confirmed' => 'مؤكد',
-    'delivered' => 'تم التوصيل',
-    'cancelled' => 'ملغي',
-];
+define('ORDER_STATUSES', [
+    'pending'   => __('قيد الانتظار'),
+    'confirmed' => __('مؤكد'),
+    'delivered' => __('تم التوصيل'),
+    'cancelled' => __('ملغي'),
+]);
 // Allowed status changes: current => [next statuses]
 const ORDER_TRANSITIONS = [
     'pending'   => ['confirmed', 'cancelled'],
@@ -63,7 +63,7 @@ const ORDER_TRANSITIONS = [
     'cancelled' => [],
 ];
 
-const TICKET_STATUSES = ['open' => 'مفتوحة', 'answered' => 'تم الرد', 'closed' => 'مغلقة'];
+define('TICKET_STATUSES', ['open' => __('مفتوحة'), 'answered' => __('تم الرد'), 'closed' => __('مغلقة')]);
 
 const SUBSCRIPTION_DAYS = 30;   // length of a new / renewed subscription
 const EXPIRY_WARNING_DAYS = 7;  // "expiring soon" window
@@ -87,7 +87,7 @@ function money(mysqli $conn, $amount): string
     $currency = get_settings($conn)['currency'];
     return $currency === 'USD'
         ? '$' . number_format((float) $amount, 2)
-        : number_format((float) $amount) . ' د.ع';
+        : number_format((float) $amount) . __(' د.ع');
 }
 
 function alert_box(string $message, bool $is_error = false): string
@@ -139,7 +139,7 @@ function csrf_check(): void
     $sent = $_POST['csrf_token'] ?? '';
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
         http_response_code(400);
-        exit('انتهت صلاحية النموذج أو الطلب غير صالح. ارجع للصفحة السابقة وأعد تحميلها ثم حاول مرة أخرى.');
+        exit(__('انتهت صلاحية النموذج أو الطلب غير صالح. ارجع للصفحة السابقة وأعد تحميلها ثم حاول مرة أخرى.'));
     }
 }
 
@@ -150,7 +150,7 @@ function csrf_check(): void
 function post_button(string $label, array $fields, string $class = 'btn btn-danger btn-sm', ?string $confirm = null): string
 {
     $html = '<form method="POST" class="inline-form"'
-          . ($confirm ? ' onsubmit="return confirm(\'' . e($confirm) . '\')"' : '') . '>'
+          . ($confirm ? ' onsubmit="return confirm(' . e(json_encode($confirm, JSON_UNESCAPED_UNICODE)) . ')"' : '') . '>'
           . csrf_field();
     foreach ($fields as $name => $value) {
         $html .= '<input type="hidden" name="' . e($name) . '" value="' . e($value) . '">';
@@ -253,7 +253,7 @@ function require_admin(mysqli $conn): array
         redirect('../user/Login.php');
     }
     if ($admin['must_change_password'] && basename($_SERVER['PHP_SELF']) !== 'ASettings.php') {
-        flash('لأسباب أمنية: غيّر كلمة المرور الافتراضية قبل استخدام لوحة التحكم.', true);
+        flash(__('لأسباب أمنية: غيّر كلمة المرور الافتراضية قبل استخدام لوحة التحكم.'), true);
         redirect('ASettings.php');
     }
     return $admin;
@@ -297,9 +297,9 @@ function subscription_badge(?string $end_date): string
 {
     $s = subscription_state($end_date);
     return match ($s['state']) {
-        'expired'  => '<span class="badge badge-expired">منتهي</span>',
-        'expiring' => '<span class="badge badge-low">ينتهي خلال ' . $s['days_left'] . ' يوم</span>',
-        default    => '<span class="badge badge-active">نشط</span>',
+        'expired'  => __('<span class="badge badge-expired">منتهي</span>'),
+        'expiring' => __('<span class="badge badge-low">ينتهي خلال ') . $s['days_left'] . __(' يوم</span>'),
+        default    => __('<span class="badge badge-active">نشط</span>'),
     };
 }
 

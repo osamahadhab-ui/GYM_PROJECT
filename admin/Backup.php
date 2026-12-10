@@ -13,9 +13,9 @@ $tables = array_column(
 header('Content-Type: application/sql; charset=utf-8');
 header('Content-Disposition: attachment; filename="gym_backup_' . date('Y-m-d_His') . '.sql"');
 
-echo "-- جم السلام — نسخة احتياطية\n";
-echo "-- تاريخ: " . date('Y-m-d H:i:s') . "\n";
-echo "-- الجداول: " . implode(', ', $tables) . "\n\n";
+echo __("-- جم السلام — نسخة احتياطية\n");
+echo __("-- تاريخ: ") . date('Y-m-d H:i:s') . "\n";
+echo __("-- الجداول: ") . implode(', ', $tables) . "\n\n";
 echo "SET NAMES utf8mb4;\n";
 echo "SET FOREIGN_KEY_CHECKS = 0;\n\n";   // allows dropping/creating tables in any order
 

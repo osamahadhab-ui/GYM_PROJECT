@@ -1,37 +1,42 @@
+<?php
+// Landing page: no database needed, only the language helpers.
+require_once __DIR__ . '/includes/lang.php';
+require_once __DIR__ . '/includes/functions.php';
+current_lang();
+?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html <?= html_lang_attrs() ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جم السلام - الصفحة الرئيسية</title>
-    <link rel="stylesheet" href="user/style/main.css">
+    <title><?= e(__('جم السلام - الصفحة الرئيسية')) ?></title>
+    <link rel="stylesheet" href="user/style/main.css?v=<?= filemtime(__DIR__ . '/user/style/main.css') ?>">
 </head>
 <body class="landing">
+<?= lang_switch_link() ?>
 
     <header class="landing-header">
-        <h1>جم السلام</h1>
+        <h1><?= e(__('جم السلام')) ?></h1>
         <p>
-            هنا تبدأ رحلتك نحو القمة. نقدم لك مناهج تدريبية صُممت باحترافية لتصل إلى هدفك.
-            <br>تذكر دائماً: <strong>الاستمرارية هي مفتاح القوة</strong>.
+            <?= e(__('هنا تبدأ رحلتك نحو القمة. نقدم لك مناهج تدريبية صُممت باحترافية لتصل إلى هدفك.')) ?>
+            <br><?= e(__('تذكر دائماً:')) ?> <strong><?= e(__('الاستمرارية هي مفتاح القوة')) ?></strong>.
         </p>
     </header>
 
     <div class="buttons-container">
         <a href="user/Login.php" class="landing-link">
-            <div class="landing-card">🔑 تسجيل الدخول</div>
+            <div class="landing-card"><?= e(__('🔑 تسجيل الدخول')) ?></div>
         </a>
         <a href="user/Register.php" class="landing-link">
-            <div class="landing-card">📋 إنشاء حساب</div>
+            <div class="landing-card"><?= e(__('📋 إنشاء حساب')) ?></div>
         </a>
     </div>
 
     <div class="info-note">
-        <h3>⚠️ تنبيه حول طبيعة العمل</h3>
+        <h3><?= e(__('⚠️ تنبيه حول طبيعة العمل')) ?></h3>
         <p>
-            نظام العمل يعتمد على استقلالية المدرب؛ حيث أن
-            <span class="highlight">دور المدرب يقتصر على كونه مدير محتوى (Admin)</span>.
-            يقوم المدرب برفع وتجهيز الخطط التدريبية والغذائية فقط،
-            بينما تقع مسؤولية المتابعة على المشتركين أنفسهم.
+            <?= e(__('نظام العمل يعتمد على استقلالية المدرب؛ حيث أن')) ?>
+            <span class="highlight"><?= e(__('دور المدرب يقتصر على كونه مدير محتوى (Admin)')) ?></span><?= e(__('. يقوم المدرب برفع وتجهيز الخطط التدريبية والغذائية فقط، بينما تقع مسؤولية المتابعة على المشتركين أنفسهم.')) ?>
         </p>
     </div>
 

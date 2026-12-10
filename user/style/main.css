@@ -28,7 +28,7 @@ body {
                 url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?q=80&w=2070') center/cover fixed;
     color: var(--white);
     min-height: 100vh;
-    direction: rtl;
+    /* direction comes from <html dir> (rtl for Arabic, ltr for English) */
 }
 
 a { text-decoration: none; color: inherit; }
@@ -36,11 +36,11 @@ a { text-decoration: none; color: inherit; }
 /* --- Sidebar --- */
 .sidebar {
     position: fixed;
-    top: 0; right: 0;
+    top: 0; inset-inline-start: 0;
     width: var(--sidebar-w);
     height: 100%;
     background: var(--sidebar-bg);
-    border-left: 2px solid var(--border);
+    border-inline-end: 2px solid var(--border);
     padding: 20px 0;
     display: flex;
     flex-direction: column;
@@ -61,17 +61,17 @@ a { text-decoration: none; color: inherit; }
     color: var(--gray);
     font-size: 0.95rem;
     transition: all 0.25s;
-    border-right: 3px solid transparent;
+    border-inline-start: 3px solid transparent;
 }
 .sidebar a:hover {
     color: var(--white);
     background: rgba(255, 69, 0, 0.1);
-    border-right-color: var(--primary);
+    border-inline-start-color: var(--primary);
 }
 .sidebar a.active {
     color: var(--primary);
     background: rgba(255, 69, 0, 0.15);
-    border-right-color: var(--primary);
+    border-inline-start-color: var(--primary);
     font-weight: bold;
 }
 .sidebar .logout-link {
@@ -83,7 +83,7 @@ a { text-decoration: none; color: inherit; }
 
 /* --- Layout --- */
 .main-content {
-    margin-right: var(--sidebar-w);
+    margin-inline-start: var(--sidebar-w);
     padding: 35px 40px;
     min-height: 100vh;
 }
@@ -182,7 +182,7 @@ textarea { resize: vertical; min-height: 90px; }
 }
 .btn-danger { background: rgba(220,30,30,0.15); color: #ff5555; border: 1px solid rgba(220,30,30,0.4); }
 .btn-danger:hover { background: #dc1e1e; color: white; }
-.btn-ghost { background: rgba(255,255,255,0.07); color: var(--gray); margin-right: 10px; }
+.btn-ghost { background: rgba(255,255,255,0.07); color: var(--gray); margin-inline-start: 10px; }
 .btn-ghost:hover { background: rgba(255,255,255,0.14); color: var(--white); }
 .btn-full { width: 100%; text-align: center; }
 .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
@@ -198,7 +198,7 @@ textarea { resize: vertical; min-height: 90px; }
 .table-scroll { overflow-x: auto; }
 .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .data-table thead { background: rgba(255,69,0,0.1); }
-.data-table th { padding: 11px 12px; text-align: right; color: var(--primary); border-bottom: 2px solid var(--border); }
+.data-table th { padding: 11px 12px; text-align: start; color: var(--primary); border-bottom: 2px solid var(--border); }
 .data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--gray); }
 .data-table tr:hover td { color: var(--white); }
 
@@ -264,7 +264,7 @@ body.landing {
 .info-note {
     max-width: 820px; width: 100%;
     background: rgba(15,15,15,0.9);
-    border-right: 6px solid var(--primary);
+    border-inline-start: 6px solid var(--primary);
     padding: 25px 30px;
     border-radius: 12px;
 }
@@ -419,13 +419,13 @@ body.register-page { display: flex; justify-content: center; align-items: flex-s
 .tip-box {
     padding: 16px 20px;
     background: rgba(255,255,255,0.04);
-    border-right: 5px solid var(--gray);
+    border-inline-start: 5px solid var(--gray);
     border-radius: 10px;
     font-size: 0.92rem;
     line-height: 1.7;
 }
-.tip-good { border-right-color: var(--good); }
-.tip-bad  { border-right-color: var(--bad); }
+.tip-good { border-inline-start-color: var(--good); }
+.tip-bad  { border-inline-start-color: var(--bad); }
 .tip-good strong { color: var(--good); }
 .tip-bad strong  { color: var(--bad); }
 .chart-wrap { position: relative; height: 300px; }
@@ -509,7 +509,7 @@ body.register-page { display: flex; justify-content: center; align-items: flex-s
 .review-stars  { color: #ffc800; font-size: 0.95rem; margin-bottom: 6px; letter-spacing: 2px; }
 .review-card p { color: var(--gray); font-size: 0.88rem; line-height: 1.6; }
 
-/* Star rating input: radios are in the DOM as 5..1, shown as 1..5 from the right */
+/* Star rating input: radios are in the DOM as 5..1, shown as 1..5 from the start side */
 .star-input { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
 .star-input input { display: none; }
 .star-input label { font-size: 2rem; color: #444; cursor: pointer; transition: color 0.15s; margin: 0; }
@@ -545,7 +545,7 @@ details p { color: var(--gray); font-size: 0.88rem; line-height: 1.7; margin-top
 .ticket-body { color: var(--gray); font-size: 0.9rem; line-height: 1.6; margin-bottom: 6px; }
 .ticket-reply {
     margin-top: 10px; padding: 10px 14px;
-    border-right: 4px solid #00bfff; background: rgba(0,191,255,0.07); border-radius: 8px;
+    border-inline-start: 4px solid #00bfff; background: rgba(0,191,255,0.07); border-radius: 8px;
     font-size: 0.9rem;
 }
 .ticket-reply p { color: var(--white); margin-top: 4px; line-height: 1.6; }
@@ -553,7 +553,7 @@ details p { color: var(--gray); font-size: 0.88rem; line-height: 1.7; margin-top
 /* =====================================================
    Settings.php
    ===================================================== */
-.danger-card { border-right: 4px solid #cc1010; }
+.danger-card { border-inline-start: 4px solid #cc1010; }
 .danger-card h3 { color: #ff5555; }
 .delete-account-form { display: flex; gap: 10px; flex-wrap: wrap; }
 .delete-account-form input { flex: 1; min-width: 220px; }
@@ -566,7 +566,7 @@ details p { color: var(--gray); font-size: 0.88rem; line-height: 1.7; margin-top
 }
 @media (max-width: 768px) {
     .sidebar { width: 100%; height: auto; position: relative; }
-    .main-content { margin-right: 0; padding: 20px; }
+    .main-content { margin-inline-start: 0; padding: 20px; }
     .two-col, .order-grid { grid-template-columns: 1fr; }
     .coach-header { flex-direction: column; align-items: center; text-align: center; }
 }
@@ -577,3 +577,12 @@ details p { color: var(--gray); font-size: 0.88rem; line-height: 1.7; margin-top
     .landing-link { width: 100%; max-width: 100%; }
     .auth-box, .register-box { padding: 30px 22px; }
 }
+
+/* Language switch (Arabic / English), opposite the sidebar */
+.lang-switch {
+    position: fixed; top: 12px; inset-inline-end: 16px; z-index: 1000;
+    padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;
+    background: rgba(0,0,0,0.6); color: #fff; border: 1px solid var(--border, #333);
+    text-decoration: none;
+}
+.lang-switch:hover { border-color: var(--primary, #ff4500); color: var(--primary, #ff4500); }

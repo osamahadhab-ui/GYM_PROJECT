@@ -6,16 +6,16 @@
 $current_page = basename($_SERVER['PHP_SELF']);
 
 if (($area ?? 'user') === 'admin') {
-    $menu_title = '🏋️ إدارة النظام';
+    $menu_title = __('🏋️ إدارة النظام');
     $menu = [
-        'Dashboard.php'       => '📊 لوحة التحكم',
-        'SubscriberM.php'     => '👥 المشتركون',
-        'Workouts.php'        => '💪 الجدول التدريبي',
-        'NPM.php'             => '🥗 خطط التغذية',
-        'StoreManagement.php' => '🛒 المنتجات',
-        'Orders.php'          => '📦 الطلبات',
-        'Tickets.php'         => '📨 تذاكر الدعم',
-        'ASettings.php'       => '⚙️ الإعدادات',
+        'Dashboard.php'       => __('📊 لوحة التحكم'),
+        'SubscriberM.php'     => __('👥 المشتركون'),
+        'Workouts.php'        => __('💪 الجدول التدريبي'),
+        'NPM.php'             => __('🥗 خطط التغذية'),
+        'StoreManagement.php' => __('🛒 المنتجات'),
+        'Orders.php'          => __('📦 الطلبات'),
+        'Tickets.php'         => __('📨 تذاكر الدعم'),
+        'ASettings.php'       => __('⚙️ الإعدادات'),
     ];
     // Small counters next to items that need the coach's attention
     $menu_badges = [
@@ -24,15 +24,15 @@ if (($area ?? 'user') === 'admin') {
     ];
     $logout_url = 'AdminLogout.php';
 } else {
-    $menu_title = '🏋️ جم السلام';
+    $menu_title = __('🏋️ جم السلام');
     $menu = [
-        'Home.php'     => '🏠 الرئيسية',
-        'Training.php' => '📅 الجدول التدريبي',
-        'Coach.php'    => '🛠️ لوحة المدرب',
-        'Level.php'    => '📈 تطور المستوى',
-        'Store.php'    => '🛒 المتجر',
-        'Support.php'  => '📞 الدعم الفني',
-        'Settings.php' => '⚙️ الإعدادات',
+        'Home.php'     => __('🏠 الرئيسية'),
+        'Training.php' => __('📅 الجدول التدريبي'),
+        'Coach.php'    => __('🛠️ لوحة المدرب'),
+        'Level.php'    => __('📈 تطور المستوى'),
+        'Store.php'    => __('🛒 المتجر'),
+        'Support.php'  => __('📞 الدعم الفني'),
+        'Settings.php' => __('⚙️ الإعدادات'),
     ];
     $menu_badges = [];
     $logout_url = 'Logout.php';
@@ -48,5 +48,5 @@ if (($area ?? 'user') === 'admin') {
             <?php endif; ?>
         </a>
     <?php endforeach; ?>
-    <a href="<?= $logout_url ?>" class="logout-link">🚪 تسجيل الخروج</a>
+    <a href="<?= $logout_url ?>" class="logout-link"><?= e(__('🚪 تسجيل الخروج')) ?></a>
 </nav>

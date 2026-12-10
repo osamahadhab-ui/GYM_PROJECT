@@ -25,20 +25,20 @@ if ($registration_open && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $goal   = $old['subscription_type'];
 
     if ($old['full_name'] === '' || $old['username'] === '' || $password === '') {
-        $error = 'الرجاء ملء جميع الحقول المطلوبة.';
+        $error = __('الرجاء ملء جميع الحقول المطلوبة.');
     } elseif (!preg_match('/^[A-Za-z0-9_.]{3,50}$/', $old['username'])) {
-        $error = 'اسم المستخدم يجب أن يكون 3-50 حرفاً إنجليزياً أو أرقاماً (مسموح _ و .).';
+        $error = __('اسم المستخدم يجب أن يكون 3-50 حرفاً إنجليزياً أو أرقاماً (مسموح _ و .).');
     } elseif (strlen($password) < 6) {
-        $error = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.';
+        $error = __('كلمة المرور يجب أن تكون 6 أحرف على الأقل.');
     } elseif (!isset(GOALS[$goal])) {
-        $error = 'اختر هدفك من الاشتراك.';
+        $error = __('اختر هدفك من الاشتراك.');
     } elseif ($age !== null && ($age < 10 || $age > 100)) {
-        $error = 'العمر يجب أن يكون بين 10 و 100.';
+        $error = __('العمر يجب أن يكون بين 10 و 100.');
     } elseif ($height !== null && ($height < 100 || $height > 250)) {
-        $error = 'الطول يجب أن يكون بين 100 و 250 سم.';
+        $error = __('الطول يجب أن يكون بين 100 و 250 سم.');
     } elseif (db_value($conn, "SELECT id FROM subscribers WHERE username = ?", 's', [$old['username']])
            || db_value($conn, "SELECT id FROM Admin WHERE username = ?", 's', [$old['username']])) {
-        $error = 'اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.';
+        $error = __('اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.');
     } else {
         $start = date('Y-m-d');
         $end   = date('Y-m-d', strtotime('+' . SUBSCRIPTION_DAYS . ' days'));
@@ -53,25 +53,25 @@ if ($registration_open && $_SERVER['REQUEST_METHOD'] === 'POST') {
                  $age, $gender, $height, $old['phone'], $old['country'], $goal, $start, $end]
             );
             login_user(['id' => mysqli_insert_id($conn)]);
-            flash('تم إنشاء حسابك بنجاح! اشتراكك فعّال لمدة ' . SUBSCRIPTION_DAYS . ' يوماً.');
+            flash(__('تم إنشاء حسابك بنجاح! اشتراكك فعّال لمدة ') . SUBSCRIPTION_DAYS . __(' يوماً.'));
             redirect('Home.php');
         } catch (mysqli_sql_exception $ex) {
             $error = $ex->getCode() === 1062
-                ? 'اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.'
-                : 'حدث خطأ أثناء التسجيل. حاول مرة أخرى.';
+                ? __('اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.')
+                : __('حدث خطأ أثناء التسجيل. حاول مرة أخرى.');
         }
     }
 }
 
-$page_title = 'إنشاء حساب';
+$page_title = __('إنشاء حساب');
 $body_class = 'register-page';
 include '../includes/header.php';
 ?>
     <div class="register-box">
-        <h2>📋 إنشاء حساب جديد</h2>
+        <h2><?= e(__('📋 إنشاء حساب جديد')) ?></h2>
 
         <?php if (!$registration_open): ?>
-            <div class="alert alert-error">التسجيل الجديد متوقف حالياً من قبل الإدارة. حاول لاحقاً أو تواصل مع المدرب.</div>
+            <div class="alert alert-error"><?= e(__('التسجيل الجديد متوقف حالياً من قبل الإدارة. حاول لاحقاً أو تواصل مع المدرب.')) ?></div>
         <?php else: ?>
 
         <?= alert_box($error, true) ?>
@@ -79,53 +79,53 @@ include '../includes/header.php';
         <form method="POST" action="Register.php">
             <?= csrf_field() ?>
 
-            <div class="section-label">المعلومات الأساسية</div>
+            <div class="section-label"><?= e(__('المعلومات الأساسية')) ?></div>
 
             <div class="form-group">
-                <label>الاسم الثلاثي *</label>
-                <input type="text" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="اكتب اسمك الكامل" required maxlength="250">
+                <label><?= e(__('الاسم الثلاثي *')) ?></label>
+                <input type="text" name="full_name" value="<?= e($old['full_name']) ?>" placeholder="<?= e(__('اكتب اسمك الكامل')) ?>" required maxlength="250">
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>اسم المستخدم *</label>
+                    <label><?= e(__('اسم المستخدم *')) ?></label>
                     <input type="text" name="username" value="<?= e($old['username']) ?>" placeholder="username" required
-                           pattern="[A-Za-z0-9_.]{3,50}" title="3-50 حرفاً إنجليزياً أو أرقاماً" autocomplete="username">
+                           pattern="[A-Za-z0-9_.]{3,50}" title="<?= e(__('3-50 حرفاً إنجليزياً أو أرقاماً')) ?>" autocomplete="username">
                 </div>
                 <div class="form-group">
-                    <label>كلمة المرور *</label>
-                    <input type="password" name="password" placeholder="6 أحرف على الأقل" required minlength="6" autocomplete="new-password">
+                    <label><?= e(__('كلمة المرور *')) ?></label>
+                    <input type="password" name="password" placeholder="<?= e(__('6 أحرف على الأقل')) ?>" required minlength="6" autocomplete="new-password">
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="form-group">
-                    <label>العمر</label>
+                    <label><?= e(__('العمر')) ?></label>
                     <input type="number" name="age" min="10" max="100" value="<?= e($old['age']) ?>">
                 </div>
                 <div class="form-group">
-                    <label>الجنس</label>
+                    <label><?= e(__('الجنس')) ?></label>
                     <select name="gender">
-                        <option value="">اختر...</option>
-                        <option value="m" <?= $old['gender'] === 'm' ? 'selected' : '' ?>>ذكر</option>
-                        <option value="f" <?= $old['gender'] === 'f' ? 'selected' : '' ?>>أنثى</option>
+                        <option value=""><?= e(__('اختر...')) ?></option>
+                        <option value="m" <?= $old['gender'] === 'm' ? 'selected' : '' ?>><?= e(__('ذكر')) ?></option>
+                        <option value="f" <?= $old['gender'] === 'f' ? 'selected' : '' ?>><?= e(__('أنثى')) ?></option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>الطول (سم)</label>
+                    <label><?= e(__('الطول (سم)')) ?></label>
                     <input type="number" name="height_cm" min="100" max="250" step="0.5" value="<?= e($old['height_cm']) ?>" placeholder="175">
                 </div>
                 <div class="form-group">
-                    <label>رقم الهاتف</label>
+                    <label><?= e(__('رقم الهاتف')) ?></label>
                     <input type="tel" name="phone" value="<?= e($old['phone']) ?>" placeholder="07XXXXXXXXX" maxlength="20">
                 </div>
                 <div class="form-group">
-                    <label>البلد</label>
-                    <input type="text" name="country" value="<?= e($old['country']) ?>" placeholder="العراق" maxlength="50">
+                    <label><?= e(__('البلد')) ?></label>
+                    <input type="text" name="country" value="<?= e($old['country']) ?>" placeholder="<?= e(__('العراق')) ?>" maxlength="50">
                 </div>
             </div>
 
-            <div class="section-label">هدفك من الاشتراك *</div>
+            <div class="section-label"><?= e(__('هدفك من الاشتراك *')) ?></div>
             <div class="goals-grid">
                 <?php foreach (GOALS as $value => $label): ?>
                     <label class="goal-option">
@@ -137,15 +137,15 @@ include '../includes/header.php';
             </div>
 
             <button type="submit" class="btn btn-primary btn-full" style="margin-top: 28px;">
-                إتمام التسجيل والدخول →
+                <?= e(__('إتمام التسجيل والدخول →')) ?>
             </button>
         </form>
         <?php endif; ?>
 
         <p class="back-link">
-            لديك حساب؟ <a href="Login.php" class="accent-link">سجّل دخولك</a>
+            <?= e(__('لديك حساب؟')) ?> <a href="Login.php" class="accent-link"><?= e(__('سجّل دخولك')) ?></a>
             &nbsp;|&nbsp;
-            <a href="../index.php">← العودة للرئيسية</a>
+            <a href="../index.php"><?= e(__('← العودة للرئيسية')) ?></a>
         </p>
     </div>
 <?php include '../includes/footer.php'; ?>

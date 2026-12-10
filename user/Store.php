@@ -16,21 +16,21 @@ if (!$maintenance && ($_POST['action'] ?? '') === 'order') {
     $phone      = trim($_POST['phone'] ?? '');
 
     if (!$product_id || !$address || !$phone) {
-        flash('الرجاء ملء جميع حقول الطلب.', true);
+        flash(__('الرجاء ملء جميع حقول الطلب.'), true);
     } elseif ($qty < 1 || $qty > 10) {
-        flash('الكمية يجب أن تكون بين 1 و 10.', true);
+        flash(__('الكمية يجب أن تكون بين 1 و 10.'), true);
     } elseif (mb_strlen($address) > 200 || mb_strlen($phone) > 20) {
-        flash('العنوان أو رقم الهاتف أطول من المسموح.', true);
+        flash(__('العنوان أو رقم الهاتف أطول من المسموح.'), true);
     } else {
         mysqli_begin_transaction($conn);
         try {
             // Lock the product row so two orders can't take the same stock
             $p = db_one($conn, "SELECT * FROM Products WHERE id = ? FOR UPDATE", 'i', [$product_id]);
             if (!$p) {
-                throw new RuntimeException('المنتج غير موجود.');
+                throw new RuntimeException(__('المنتج غير موجود.'));
             }
             if ($p['stock'] < $qty) {
-                throw new RuntimeException('الكمية المطلوبة غير متوفرة. المتوفر حالياً: ' . $p['stock']);
+                throw new RuntimeException(__('الكمية المطلوبة غير متوفرة. المتوفر حالياً: ') . $p['stock']);
             }
             db_exec($conn, "UPDATE Products SET stock = stock - ? WHERE id = ?", 'ii', [$qty, $product_id]);
             db_exec($conn,
@@ -41,7 +41,7 @@ if (!$maintenance && ($_POST['action'] ?? '') === 'order') {
                 [$me['id'], $product_id, $me['full_name'], $p['name'], $p['price'], $qty,
                  $p['price'] * $qty, $address, $phone]);
             mysqli_commit($conn);
-            flash("تم استلام طلبك لـ «{$p['name']}» (×{$qty}). سنتواصل معك على رقم {$phone} لتأكيد التوصيل.");
+            flash(__f('تم استلام طلبك لـ «%s» (×%d). سنتواصل معك على رقم %s لتأكيد التوصيل.', __($p['name']), $qty, $phone));
         } catch (RuntimeException $ex) {
             mysqli_rollback($conn);
             flash($ex->getMessage(), true);
@@ -53,26 +53,26 @@ if (!$maintenance && ($_POST['action'] ?? '') === 'order') {
 $products  = $maintenance ? [] : db_all($conn, "SELECT * FROM Products ORDER BY stock = 0, created_at DESC");
 $my_orders = db_all($conn, "SELECT * FROM Sales WHERE user_id = ? ORDER BY order_date DESC LIMIT 10", 'i', [$me['id']]);
 
-$page_title = 'المتجر';
+$page_title = __('المتجر');
 include '../includes/header.php';
 include '../includes/sidebar.php';
 ?>
 <main class="main-content">
-    <div class="page-title">🛒 المتجر الرياضي</div>
+    <div class="page-title"><?= e(__('🛒 المتجر الرياضي')) ?></div>
 
     <?= render_flash() ?>
 
     <?php if ($maintenance): ?>
         <div class="card maintenance-card">
             <div class="maintenance-icon">🛠️</div>
-            <h3>المتجر مغلق مؤقتاً للصيانة</h3>
-            <p class="muted">نعمل على تحديث المنتجات. عد لاحقاً، طلباتك السابقة تظهر في الأسفل.</p>
+            <h3><?= e(__('المتجر مغلق مؤقتاً للصيانة')) ?></h3>
+            <p class="muted"><?= e(__('نعمل على تحديث المنتجات. عد لاحقاً، طلباتك السابقة تظهر في الأسفل.')) ?></p>
         </div>
     <?php else: ?>
-        <p class="muted" style="margin-bottom: 25px;">اختر المنتج الذي تريده، وسنوصله إليك. الدفع عند الاستلام.</p>
+        <p class="muted" style="margin-bottom: 25px;"><?= e(__('اختر المنتج الذي تريده، وسنوصله إليك. الدفع عند الاستلام.')) ?></p>
 
         <?php if (!$products): ?>
-            <div class="card"><p class="empty-state">لا توجد منتجات في المتجر حالياً.</p></div>
+            <div class="card"><p class="empty-state"><?= e(__('لا توجد منتجات في المتجر حالياً.')) ?></p></div>
         <?php endif; ?>
 
         <div class="products-grid">
@@ -80,51 +80,51 @@ include '../includes/sidebar.php';
                 <?php $out = $p['stock'] <= 0; ?>
                 <div class="product-card <?= $out ? 'out-of-stock' : '' ?>"
                      <?php if (!$out): ?>
-                     data-id="<?= $p['id'] ?>" data-name="<?= e($p['name']) ?>"
+                     data-id="<?= $p['id'] ?>" data-name="<?= e(__((string) $p['name'])) ?>"
                      data-price="<?= e($p['price']) ?>" data-stock="<?= (int) $p['stock'] ?>"
                      tabindex="0" role="button"
                      <?php endif; ?>>
                     <?php if ($p['image_url']): ?>
-                        <img class="product-img" src="<?= e($p['image_url']) ?>" alt="<?= e($p['name']) ?>" loading="lazy">
+                        <img class="product-img" src="<?= e($p['image_url']) ?>" alt="<?= e(__((string) $p['name'])) ?>" loading="lazy">
                     <?php else: ?>
                         <div class="product-icon"><?= PRODUCT_ICONS[$p['category']] ?? '📦' ?></div>
                     <?php endif; ?>
-                    <div class="product-name"><?= e($p['name']) ?></div>
+                    <div class="product-name"><?= e(__((string) $p['name'])) ?></div>
                     <?php if ($p['description']): ?>
-                        <div class="product-desc"><?= e($p['description']) ?></div>
+                        <div class="product-desc"><?= e(__((string) $p['description'])) ?></div>
                     <?php endif; ?>
                     <div class="product-price"><?= money($conn, $p['price']) ?></div>
-                    <div class="product-qty"><?= $out ? '❌ نفدت الكمية' : 'المتوفر: ' . (int) $p['stock'] ?></div>
+                    <div class="product-qty"><?= $out ? __('❌ نفدت الكمية') : __('المتوفر: ') . (int) $p['stock'] ?></div>
                 </div>
             <?php endforeach; ?>
         </div>
 
         <!-- Order form (shown when a product is selected) -->
         <div class="card order-section" id="orderSection">
-            <h3>📦 إتمام الطلب — <span id="selectedName" class="accent"></span></h3>
+            <h3><?= e(__('📦 إتمام الطلب —')) ?> <span id="selectedName" class="accent"></span></h3>
             <form method="POST" action="Store.php">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="order">
                 <input type="hidden" name="product_id" id="productIdInput">
                 <div class="order-grid">
                     <div class="form-group">
-                        <label>الكمية *</label>
+                        <label><?= e(__('الكمية *')) ?></label>
                         <input type="number" name="quantity" id="qtyInput" min="1" max="10" value="1" required>
                     </div>
                     <div class="form-group">
-                        <label>رقم الهاتف للتواصل *</label>
+                        <label><?= e(__('رقم الهاتف للتواصل *')) ?></label>
                         <input type="tel" name="phone" value="<?= e($me['phone']) ?>" placeholder="07XXXXXXXXX" required maxlength="20">
                     </div>
                     <div class="form-group" style="grid-column: 1 / -1;">
-                        <label>العنوان بالتفصيل *</label>
-                        <input type="text" name="address" placeholder="المحافظة - المنطقة - الزقاق" required maxlength="200">
+                        <label><?= e(__('العنوان بالتفصيل *')) ?></label>
+                        <input type="text" name="address" placeholder="<?= e(__('المحافظة - المنطقة - الزقاق')) ?>" required maxlength="200">
                     </div>
                 </div>
                 <p class="muted" style="margin-bottom: 15px;">
-                    ✅ الدفع عند الاستلام — المجموع: <strong id="orderTotal" class="accent"></strong>
+                    <?= e(__('✅ الدفع عند الاستلام — المجموع:')) ?> <strong id="orderTotal" class="accent"></strong>
                 </p>
-                <button type="submit" class="btn btn-primary">تأكيد الطلب</button>
-                <button type="button" class="btn btn-ghost" onclick="cancelOrder()">إلغاء</button>
+                <button type="submit" class="btn btn-primary"><?= e(__('تأكيد الطلب')) ?></button>
+                <button type="button" class="btn btn-ghost" onclick="cancelOrder()"><?= e(__('إلغاء')) ?></button>
             </form>
         </div>
     <?php endif; ?>
@@ -132,15 +132,15 @@ include '../includes/sidebar.php';
     <!-- My orders -->
     <?php if ($my_orders): ?>
     <div class="card">
-        <h3>🧾 طلباتي</h3>
+        <h3><?= e(__('🧾 طلباتي')) ?></h3>
         <div class="table-scroll">
             <table class="data-table">
-                <thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>المجموع</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+                <thead><tr><th>#</th><th><?= e(__('المنتج')) ?></th><th><?= e(__('الكمية')) ?></th><th><?= e(__('المجموع')) ?></th><th><?= e(__('التاريخ')) ?></th><th><?= e(__('الحالة')) ?></th></tr></thead>
                 <tbody>
                 <?php foreach ($my_orders as $o): ?>
                     <tr>
                         <td><?= $o['id'] ?></td>
-                        <td><?= e($o['product_name']) ?></td>
+                        <td><?= e(__((string) $o['product_name'])) ?></td>
                         <td><?= (int) $o['quantity'] ?></td>
                         <td><?= money($conn, $o['total_price']) ?></td>
                         <td><?= e(date('Y-m-d', strtotime($o['order_date']))) ?></td>
@@ -160,7 +160,7 @@ include '../includes/sidebar.php';
     let selected = null;
 
     function formatMoney(v) {
-        return currency === 'USD' ? '$' + v.toFixed(2) : Math.round(v).toLocaleString('en-US') + ' د.ع';
+        return currency === 'USD' ? '$' + v.toFixed(2) : Math.round(v).toLocaleString('en-US') + ' ' + <?= js_t('د.ع') ?>;
     }
     function updateTotal() {
         if (!selected) return;
